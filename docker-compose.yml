@@ -1,0 +1,55 @@
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD:-verysecret}
+      - POSTGRES_USER=${POSTGRES_USER:-foundever}
+      - POSTGRES_DB=${POSTGRES_DB:-foundever_db}
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata_dev:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-foundever} -d ${POSTGRES_DB:-foundever_db}"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  postgres_test:
+    image: postgres:17-alpine
+    environment:
+      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD:-verysecret}
+      - POSTGRES_USER=${POSTGRES_USER:-foundever}
+      - POSTGRES_DB=${POSTGRES_TEST_DB:-foundever_test_db}
+    ports:
+      - "5433:5432"
+    volumes:
+      - pgdata_test:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-foundever} -d ${POSTGRES_TEST_DB:-foundever_test_db}"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    environment:
+      - POSTGRES_USER=${POSTGRES_USER:-foundever}
+      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD:-verysecret}
+      - POSTGRES_DB=${POSTGRES_DB:-foundever_db}
+      - POSTGRES_TEST_DB=${POSTGRES_TEST_DB:-foundever_test_db}
+      - DATABASE_URL=postgresql+psycopg://${POSTGRES_USER:-foundever}:${POSTGRES_PASSWORD:-verysecret}@postgres:5432/${POSTGRES_DB:-foundever_db}
+      - DATABASE_URL_TEST=postgresql+psycopg://${POSTGRES_USER:-foundever}:${POSTGRES_PASSWORD:-verysecret}@postgres_test:5432/${POSTGRES_TEST_DB:-foundever_test_db}
+    ports:
+      - "8000:8000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      postgres_test:
+        condition: service_healthy
+
+volumes:
+  pgdata_dev:
+  pgdata_test:

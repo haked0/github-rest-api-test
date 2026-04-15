@@ -1,0 +1,28 @@
+[project]
+name = "foundever-interview-assignment"
+version = "0.0.1"
+requires-python = ">=3.12"
+description = "FoundEver Take-home Interview Assignment"
+authors = [
+    { name = "Foundever Backend Team", email = "vadim.shestopalov@foundever.com" },
+]
+readme = "README.md"
+dependencies = [
+    "fastapi",
+    "uvicorn[standard] (>=0.44.0,<0.45.0)",
+    "python-dotenv (>=1.1.0,<2.0.0)",
+    "psycopg[binary] (>=3.3.3,<4.0.0)",
+    "pytest (>=8.3.0,<9.0.0)",
+    "httpx (>=0.28.1,<0.29.0)",
+    "sqlalchemy (>=2.0.49,<3.0.0)",
+]
+
+[tool.poetry]
+package-mode = false
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra"
+markers = [
+    "integration: tests that require a running PostgreSQL database",
+]
